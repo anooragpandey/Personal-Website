@@ -2,114 +2,66 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anoorag Pandey</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="description" content="Anoorag Pandey. Believer in things that don't exist yet.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Anoorag Pandey">
+  <meta property="og:description" content="Believer in things that don't exist yet.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://anooragpandey.github.io/">
+  <meta property="og:image" content="https://anooragpandey.github.io/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M3 29 Q16 22 29 29' stroke='%238fb0ff' stroke-width='1.2' fill='none'/%3E%3Crect x='12.5' y='4.5' width='7' height='16' fill='%23000' stroke='%23d8e2f5' stroke-width='.9'/%3E%3C/svg%3E">
+  <link rel="preload" href="jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="dot-grid" aria-hidden="true"></div>
-  <div class="space" aria-hidden="true">
-    <div class="solar-flare solar-flare-a"></div>
-    <div class="solar-flare solar-flare-b"></div>
-    <div class="solar-flare solar-flare-c"></div>
+<body class="is-landing">
+  <div class="zoom-layer" id="zoom">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="astro" id="astro" aria-hidden="true"><img src="chimp.svg" alt=""></div>
   </div>
 
-  <main class="stage">
-    <section class="scene" aria-label="Space odyssey poster scene">
-      <div class="monolith-wrap">
-        <div class="monolith" aria-hidden="true">
-          <div class="inner-monkey">
-            <svg class="monkey-art" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="suitOrange" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#de8744"/>
-                  <stop offset="52%" stop-color="#b35634"/>
-                  <stop offset="100%" stop-color="#6a2f21"/>
-                </linearGradient>
-                <linearGradient id="metalGray" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#ddd8cf"/>
-                  <stop offset="50%" stop-color="#95928d"/>
-                  <stop offset="100%" stop-color="#4b4d51"/>
-                </linearGradient>
-                <radialGradient id="helmetGlass" cx="35%" cy="30%" r="70%">
-                  <stop offset="0%" stop-color="#dbe7f7"/>
-                  <stop offset="42%" stop-color="#7088a7"/>
-                  <stop offset="100%" stop-color="#111824"/>
-                </radialGradient>
-                <radialGradient id="furBrown" cx="40%" cy="35%" r="70%">
-                  <stop offset="0%" stop-color="#88583c"/>
-                  <stop offset="55%" stop-color="#442b1f"/>
-                  <stop offset="100%" stop-color="#151111"/>
-                </radialGradient>
-              </defs>
+  <!-- LANDING -->
+  <section class="landing" id="landing" aria-label="Intro">
+    <header class="bar bar-top">
+      <h1 class="name">Anoorag Pandey</h1>
+    </header>
+    <button class="sound sound-corner" data-sound type="button">Sound <span>off</span></button>
+    <button class="monolith-hit" id="monolith" type="button" aria-label="Enter the site"></button>
+    <footer class="bar bar-bottom">
+      <p class="tagline">Believer in things that don't exist yet.</p>
+      <button class="enter" data-enter type="button">Enter</button>
+    </footer>
+  </section>
 
-              <g class="cable">
-                <path d="M170 150 C198 162, 208 192, 196 222 C192 232, 198 238, 210 236" fill="none" stroke="#62656a" stroke-width="5" stroke-linecap="round"/>
-              </g>
-
-              <g class="pack">
-                <rect x="138" y="102" width="30" height="58" rx="7" fill="url(#metalGray)" stroke="#2e3136" stroke-width="3"/>
-                <rect x="144" y="110" width="18" height="15" rx="3" fill="#74869a"/>
-              </g>
-
-              <g class="helmet">
-                <circle cx="112" cy="78" r="43" fill="none" stroke="#d8ceb8" stroke-width="9"/>
-                <circle cx="112" cy="78" r="35" fill="url(#helmetGlass)"/>
-              </g>
-
-              <g class="head">
-                <ellipse cx="114" cy="86" rx="24" ry="27" fill="url(#furBrown)"/>
-                <ellipse cx="117" cy="91" rx="20" ry="16" fill="#ddb995"/>
-                <circle cx="126" cy="81" r="2.5" fill="#111"/>
-                <path d="M114 97 C120 100, 127 99, 132 94" fill="none" stroke="#6a4b36" stroke-width="2.5" stroke-linecap="round"/>
-              </g>
-
-              <g class="torso">
-                <path d="M76 118 C90 101, 131 101, 149 120 L156 170 C154 191, 138 205, 111 205 C84 205, 66 191, 64 169 Z" fill="url(#suitOrange)" stroke="#341d18" stroke-width="3"/>
-                <rect x="92" y="130" width="33" height="24" rx="4" fill="#efe7d7" stroke="#45362f" stroke-width="2.5"/>
-                <path d="M97 142 H120" stroke="#1e1d1d" stroke-width="2.5" stroke-linecap="round"/>
-              </g>
-
-              <g class="arm arm-left">
-                <path d="M74 129 C58 151, 45 168, 38 185" fill="none" stroke="#d4cec5" stroke-width="14" stroke-linecap="round"/>
-                <path d="M78 124 C62 145, 50 160, 43 177" fill="none" stroke="#814428" stroke-width="14" stroke-linecap="round"/>
-                <circle cx="33" cy="193" r="12" fill="#d9d4cb" stroke="#56514c" stroke-width="2.5"/>
-              </g>
-
-              <g class="arm arm-right">
-                <path d="M152 129 C169 149, 182 164, 190 180" fill="none" stroke="#d4cec5" stroke-width="14" stroke-linecap="round"/>
-                <path d="M148 124 C164 143, 177 158, 185 173" fill="none" stroke="#814428" stroke-width="14" stroke-linecap="round"/>
-                <circle cx="194" cy="188" r="12" fill="#d9d4cb" stroke="#56514c" stroke-width="2.5"/>
-              </g>
-
-              <g class="leg leg-left">
-                <path d="M92 201 C80 220, 72 236, 66 252" fill="none" stroke="#cdc9c1" stroke-width="16" stroke-linecap="round"/>
-                <path d="M96 197 C84 216, 76 230, 70 244" fill="none" stroke="#8d4f2d" stroke-width="16" stroke-linecap="round"/>
-                <path d="M51 244 H80 L75 257 H48 Z" fill="#ddd8cf" stroke="#5e5954" stroke-width="2.5"/>
-              </g>
-
-              <g class="leg leg-right">
-                <path d="M127 201 C140 218, 150 232, 157 248" fill="none" stroke="#cdc9c1" stroke-width="16" stroke-linecap="round"/>
-                <path d="M123 197 C136 214, 146 227, 153 241" fill="none" stroke="#8d4f2d" stroke-width="16" stroke-linecap="round"/>
-                <path d="M149 241 H178 L171 256 H145 Z" fill="#ddd8cf" stroke="#5e5954" stroke-width="2.5"/>
-              </g>
-            </svg>
-          </div>
+  <!-- INSIDE -->
+  <section class="inside" id="inside" aria-label="Anoorag Pandey" hidden>
+    <div class="wrap">
+      <header class="head">
+        <button class="name" data-exit type="button">Anoorag Pandey</button>
+        <div class="meta">
+          <button class="sound" data-sound type="button">Sound <span>off</span></button>
+          <button data-exit type="button">Exit</button>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <h1 class="poster-title">Believer in things that don't exist yet.</h1>
-    <div class="poster-credits" aria-label="Social links">
-      <a class="socials-link" href="socials.html">Socials</a>
+      </header>
+      <nav class="index" aria-label="Sections"><ol id="index"></ol></nav>
+      <main class="panel" id="panel" aria-live="polite"></main>
+      <footer class="foot">
+        <div class="links" id="links"></div>
+        <div class="clock" id="clock">T+ 00:00:00</div>
+      </footer>
     </div>
-  </footer>
-  <script src="https://cdn.jsdelivr.net/npm/motion@12.23.24/dist/motion.js"></script>
+  </section>
+
+  <div class="fade" id="fade"></div>
+  <audio id="audio" src="Also%20sprach%20Zarathustra.mp3" preload="none"></audio>
+
+  <noscript><p class="noscript">Anoorag Pandey — believer in things that don't exist yet. <a href="https://x.com/anooragpandey">X</a> · <a href="https://substack.com/@anooragpandey">Substack</a> · <a href="mailto:anoorag.pandey@gmail.com">Email</a></p></noscript>
+
+  <script src="content.js"></script>
+  <script src="scene.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
