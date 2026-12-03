@@ -92,7 +92,7 @@
         y = H * 0.56 + 16 * Math.sin(t * 0.07);
       } else {                            // phones: low, just above the planet
         x = W * 0.8 - size / 2 + 10 * Math.sin(t * 0.05);
-        y = H - Math.max(56, H * 0.07) - size * 1.25 + 6 * Math.sin(t * 0.07);
+        y = H - dockH - size * 2.1 + 6 * Math.sin(t * 0.07);
       }
       r = -24 + 14 * Math.sin(t * 0.045);
     }
@@ -186,6 +186,15 @@
     nav("replaceState", null, "", "#" + section);
   }
 
+  // ───────── pinned links ─────────
+  let dockH = 120;
+  function measureDock() {
+    const d = $("#dock");
+    if (!d || d.hidden) return;
+    dockH = Math.round(window.innerHeight - d.getBoundingClientRect().top);
+    document.documentElement.style.setProperty("--dock-h", dockH + "px");
+  }
+
   // ───────── views ─────────
   function swapTo(v) {
     view = v;
@@ -193,29 +202,97 @@
     body.classList.toggle("is-inside", v === "inside");
     $("#landing").hidden = v !== "landing";
     $("#inside").hidden = v !== "inside";
+    $("#dock").hidden = v !== "inside";
+    measureDock();
     if (v === "landing") drawLanding(); else drawInside();
+  }
+
+  // ───────── the star gate: slit-scan light rushing past on two planes ─────────
+  const warpCanvas = $("#warp");
+  function starGate(duration) {
+    return new Promise((resolve) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const W = window.innerWidth, H = window.innerHeight;
+      warpCanvas.width = W * dpr; warpCanvas.height = H * dpr;
+      const ctx = warpCanvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cx = W / 2, cy = H / 2;
+      const kx = Math.max(W, H) * 0.12, ky = Math.min(H * 0.055, W * 0.07);
+      const PAL = [[255, 255, 255], [205, 222, 255], [130, 168, 255], [70, 110, 255], [150, 120, 255], [90, 200, 255]];
+      const RED = [255, 59, 48];
+      const spawn = (q, far) => {
+        q.u = (Math.random() * 2 - 1) * 3.2;
+        q.y = Math.random() < 0.5 ? -1 : 1;
+        q.z = far ? 1.1 + Math.random() * 0.5 : 0.08 + Math.random() * 1.5;
+        q.w = 0.6 + Math.random() * 1.6;
+        q.red = Math.random() < 0.035;
+        return q;
+      };
+      const parts = Array.from({ length: W < 700 ? 520 : 1100 }, () => spawn({}, false));
+      const t0 = performance.now();
+      let last = t0;
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const speed = 0.35 + 3.4 * p * p;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "rgba(0,0,0,0.32)"; ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+        const hb = 0.18 + 0.6 * p, sh = ky * 0.9;
+        const hg = ctx.createLinearGradient(0, cy - sh, 0, cy + sh);
+        hg.addColorStop(0, "rgba(90,130,255,0)"); hg.addColorStop(0.42, `rgba(150,185,255,${(hb * 0.18).toFixed(3)})`);
+        hg.addColorStop(0.5, `rgba(245,250,255,${(hb * 0.75).toFixed(3)})`);
+        hg.addColorStop(0.58, `rgba(150,185,255,${(hb * 0.18).toFixed(3)})`); hg.addColorStop(1, "rgba(90,130,255,0)");
+        ctx.fillStyle = hg; ctx.fillRect(0, cy - sh, W, sh * 2);
+        const band = (now / 1000) * 2.2;
+        for (const q of parts) {
+          q.z -= speed * dt;
+          if (q.z < 0.03) { spawn(q, true); continue; }
+          const zB = q.z + Math.max(0.02, speed * 0.07);
+          const x1 = cx + (q.u * kx) / q.z, y1 = cy + (q.y * ky) / q.z;
+          const x2 = cx + (q.u * kx) / zB, y2 = cy + (q.y * ky) / zB;
+          if ((x1 < -60 && x2 < -60) || (x1 > W + 60 && x2 > W + 60) || (y1 < -60 && y2 < -60) || (y1 > H + 60 && y2 > H + 60)) continue;
+          const near = Math.min(1, Math.max(0, (1.5 - q.z) / 1.4));
+          const col = q.red ? RED : PAL[Math.abs(Math.floor(q.u * 1.4 + band)) % PAL.length];
+          ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${((0.15 + 0.75 * near) * (0.5 + 0.5 * p)).toFixed(3)})`;
+          ctx.lineWidth = Math.min(6, q.w * (0.4 + 0.3 / q.z));
+          ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x1, y1); ctx.stroke();
+        }
+        if (p > 0.72) {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = `rgba(240,246,255,${(Math.min(1, (p - 0.72) / 0.28) ** 2).toFixed(3)})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (p < 1) requestAnimationFrame(frame); else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
   }
 
   function enter(id, instant = false) {
     if (view === "inside") { showSection(id || section); return; }
     if (busy) return;
-    const go = () => { swapTo("inside"); showSection(id || section, false); playIfOn(true); };
+    const go = () => { swapTo("inside"); showSection(id || section, false); };
+    playIfOn(true); // start the music inside the tap itself, so browsers allow it
     if (instant || reduceMotion) { go(); return; }
     busy = true;
     nav("pushState", null, "", "#" + (id || section));
-    body.classList.add("zooming");
-    fade.style.transition = "opacity 0.75s ease 0.55s";
-    fade.style.opacity = "1";
+    body.classList.add("zooming");                     // push into the monolith
     setTimeout(() => {
-      body.classList.add("no-anim");
-      body.classList.remove("zooming");
-      go();
-      void canvas.offsetWidth;
-      body.classList.remove("no-anim");
-      fade.style.transition = "opacity 1.1s ease";
-      fade.style.opacity = "0";
-      busy = false;
-    }, 1400);
+      warpCanvas.style.transition = "opacity 0.5s ease";
+      warpCanvas.style.opacity = "1";
+      starGate(2300).then(() => {                       // ...through the star gate...
+        body.classList.add("no-anim");
+        body.classList.remove("zooming");
+        go();                                           // ...and out the other side
+        void canvas.offsetWidth;
+        body.classList.remove("no-anim");
+        warpCanvas.style.transition = "opacity 1.2s ease";
+        warpCanvas.style.opacity = "0";
+        setTimeout(() => { busy = false; }, 600);
+      });
+    }, 450);
   }
 
   function exit(fromHistory = false) {
@@ -272,7 +349,7 @@
   let resizeT;
   window.addEventListener("resize", () => {
     clearTimeout(resizeT);
-    resizeT = setTimeout(() => (view === "landing" ? drawLanding() : drawInside()), 150);
+    resizeT = setTimeout(() => { measureDock(); view === "landing" ? drawLanding() : drawInside(); }, 150);
   });
 
   const clock = $("#clock");
