@@ -373,3 +373,25 @@
   if (reduceMotion) placeAstro(t0); else requestAnimationFrame(loop);
   loadFeed();
 })();
+
+// Email: mailto opens the visitor's mail app; many have none set, so also copy the address and offer Gmail
+(() => {
+  let timer;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="mailto:"]');
+    if (!a) return;
+    const addr = decodeURIComponent(a.getAttribute("href").slice(7).split("?")[0]);
+    try { navigator.clipboard?.writeText(addr).catch(() => {}); } catch (err) {}
+    let el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.textContent = "";
+    const span = document.createElement("span"); span.textContent = addr + " ";
+    const small = document.createElement("small"); small.textContent = "copied"; span.appendChild(small);
+    const g = document.createElement("a"); g.target = "_blank"; g.rel = "noopener"; g.textContent = "Write in Gmail \u2197";
+    g.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(addr);
+    el.append(span, g);
+    el.classList.add("show");
+    clearTimeout(timer);
+    timer = setTimeout(() => el.classList.remove("show"), 7000);
+  });
+})();

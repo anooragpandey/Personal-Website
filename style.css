@@ -225,3 +225,14 @@ body.is-inside .index { animation-delay: 0.15s; }
   .facts dd { font-size: 15px; }
   .t { font-size: 17px; }
 }
+
+/* Email: toast shown when Email is clicked */
+.toast { position: fixed; z-index: 11; left: 50%; bottom: calc(var(--dock-h, 120px) + 24px); transform: translate(-50%, 12px);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 24px; max-width: calc(100vw - 32px);
+  padding: 14px 22px; background: rgba(10, 10, 12, 0.92); border: 1px solid var(--rule);
+  font-size: 12px; letter-spacing: 0.12em; color: var(--white);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease; }
+.toast.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.toast small { color: var(--faint); letter-spacing: 0.3em; text-transform: uppercase; font-size: 10px; margin-left: 6px; }
+.toast a { color: var(--dim); text-transform: uppercase; letter-spacing: 0.3em; font-size: 10px; transition: color 0.3s ease; }
+.toast a:hover { color: var(--white); }
