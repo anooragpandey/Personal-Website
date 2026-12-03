@@ -1,41 +1,59 @@
 // ─────────────────────────────────────────────────────────────
 //  EVERYTHING YOU WRITE ON THE SITE LIVES IN THIS ONE FILE.
-//  Edit the text below, save, push. No other file needs touching.
+//  Edit the text below, save, upload. No other file needs touching.
 // ─────────────────────────────────────────────────────────────
 window.SITE = {
   name: "Anoorag Pandey",
   tagline: "Believer in things that don't exist yet.",
 
-  // I — ABOUT  (replace with 2–3 lines about you)
-  about: [
-    "Write two or three lines here about who you are.",
-    "What you build, what you can't stop thinking about, and what you're working on right now."
-  ],
-
-  // II — WORK  (one entry per project; url is optional)
-  work: [
-    { title: "Project name", note: "One line on what it is.", year: "2026", url: "" },
-    { title: "Another project", note: "One line on what it is.", year: "2025", url: "" }
-  ],
-
-  // III — WRITING
-  writing: {
-    intro: "Essays and notes, published on Substack.",
-    url: "https://substack.com/@anooragpandey",
-    // optional: add posts like { title: "Post title", url: "https://..." }
-    posts: []
+  // I — ABOUT  (empty = section hidden; add your lines to show it)
+  about: {
+    lines: [],
+    facts: []
   },
 
-  // IV — THINGS THAT DON'T EXIST YET
-  // status: "building", "in progress", "someday", "thinking" (or anything you like)
-  ideas: [
-    { text: "A calendar that plans around your energy, not your hours.", status: "building" },
-    { text: "A library where every book argues with the one before it.", status: "someday" },
-    { text: "Cities where the fastest way home is walking.", status: "someday" },
-    { text: "This website, finished.", status: "in progress" }
-  ],
+  // II — WORK
+  work: {
+    intro: "Deals I've had my hands in.",
+    groups: [
+      {
+        label: "",
+        items: [
+          { title: "Kaapi Machines", note: "Vendor assist on a ₹50 Cr raise from Sedna HoReCa, the company's first institutional money.", tag: "Coffee" },
+          { title: "Accel × a pharma fintech", note: "Buy-side diligence on a lending platform backed by five NBFCs. Team of two.", tag: "Fintech" },
+          { title: "Invascent × General Diagnostics", note: "Buy-side diligence on a $10.5M bet on pathology labs and 1,400+ distribution partners.", tag: "Healthcare" },
+          { title: "Miko", note: "Vendor diligence on an AI companion robot for kids, across India, the US and the UK.", tag: "Consumer robotics" },
+          { title: "Rage Coffee", note: "Vendor diligence on a D2C coffee brand: margins by channel, and what it really costs to win a customer.", tag: "FMCG" },
+          { title: "Noccarc Robotics", note: "Vendor diligence on a robotics company that pivoted to ventilators during COVID.", tag: "Medtech" },
+          { title: "India's leading corrugated packaging maker", note: "Buy-side diligence on a $13.5M deal. One of a team of four.", tag: "Industrials" },
+          { title: "Maritime & LNG design engineering", note: "Buy-side diligence for a new-age engineering group on a firm with 150 people across six countries.", tag: "Industrials" },
+          { title: "Tata Trusts × a precision-medicine startup", note: "Pre-grant assessment ahead of a ₹1 Cr grant.", tag: "Healthcare" }
+        ]
+      }
+    ]
+  },
 
-  // V — TRANSMIT (your links)
+  // III — WRITING
+  // New Substack posts appear on the site by themselves. The post below is
+  // only a backup, shown if Substack can't be reached.
+  writing: {
+    intro: "Essays from my Substack, plead fifth, then dont.",
+    feed: "https://anooragpandey.substack.com/feed",
+    posts: [
+      {
+        title: "The Marriage Bureau for Banking Licenses (and the Two Guests Nobody Invited)",
+        subtitle: "The overlooked road to an SFB may run through LABs: capital-starved, conversion-ready, and sitting outside the usual fintech shopping list.",
+        date: "2026-08-08",
+        url: "https://anooragpandey.substack.com/p/the-marriage-bureau-for-banking-licenses"
+      }
+    ]
+  },
+
+  // IV — THINGS THAT DON'T EXIST YET  (empty = section hidden)
+  // e.g. { text: "Your idea here.", status: "Someday" }   url is optional
+  ideas: [],
+
+  // YOUR LINKS (shown along the bottom of the site)
   socials: [
     { label: "X", url: "https://x.com/anooragpandey", handle: "@anooragpandey" },
     { label: "Substack", url: "https://substack.com/@anooragpandey", handle: "@anooragpandey" },
