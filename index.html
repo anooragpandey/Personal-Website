@@ -1,450 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>ZameenScan · KDMC land parcels</title>
-<meta name="description" content="Hover or tap any land plot in Kalyan-Dombivli to see its survey number, owner report link and whether the land is vacant or built.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>
-:root{
-  --ink:#1d2340; --soft:#5b6280; --mute:#9097b0; --line:#e7e9f3;
-  --bg:#fffdf8; --card:#ffffff; --pink:#ff4f8b; --mint:#14c9a3; --sun:#ffb020;
-  --sky:#3d8bff; --grape:#8b5cf6; --coral:#ff6b4a;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;font-size:13px}
-header{display:flex;align-items:center;gap:12px;padding:0 14px;height:58px;background:#fff;border-bottom:1px solid var(--line);flex-shrink:0;z-index:1000}
-.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
-.logo-mark{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 200deg,var(--pink),var(--sun),var(--mint),var(--sky),var(--grape),var(--pink));display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Baloo 2';font-weight:800;font-size:17px;box-shadow:0 3px 10px rgba(255,79,139,.3)}
-.logo-name{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:21px;letter-spacing:-.3px;line-height:1}
-.logo-name span{color:var(--pink)}
-.logo-sub{font-size:10.5px;color:var(--mute)}
-.search{flex:1;max-width:420px;margin-left:auto;position:relative}
-.search input{width:100%;border:1.5px solid var(--line);background:#f7f8fc;border-radius:12px;padding:9px 12px;font:inherit;color:var(--ink);outline:none}
-.search input:focus{border-color:var(--sky);background:#fff}
-#results{position:absolute;top:42px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(29,35,64,.15);max-height:320px;overflow:auto;display:none;z-index:2000}
-.res{padding:9px 12px;cursor:pointer;border-bottom:1px solid #f2f3f8}
-.res:hover{background:#f5f8ff}
-.res b{font-weight:600}
-.rk{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#eef1ff;color:#5a6cff;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
-.res small{color:var(--mute);display:block}
-.hbtn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;font:inherit;font-weight:500;color:var(--soft);cursor:pointer;flex-shrink:0}
-.hbtn:hover{border-color:var(--sky);color:var(--sky)}
-.main{flex:1;position:relative}
-#map{position:absolute;inset:0;background:#eef2f7}
-.leaflet-container{font-family:'Inter',sans-serif}
-
-/* floating controls */
-.fab{position:absolute;right:14px;bottom:96px;z-index:900;width:54px;height:54px;border-radius:18px;border:0;background:linear-gradient(135deg,var(--sky),var(--grape));color:#fff;font-size:24px;cursor:pointer;box-shadow:0 8px 22px rgba(61,139,255,.45)}
-.fab.on{background:linear-gradient(135deg,var(--mint),var(--sky))}
-.chips{position:absolute;left:14px;top:14px;z-index:900;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 80px)}
-.chip{background:#fff;border-radius:999px;padding:6px 11px;font-size:11.5px;color:var(--soft);box-shadow:0 2px 8px rgba(29,35,64,.12)}
-.chip b{color:var(--ink)}
-.legend{position:absolute;left:14px;bottom:14px;z-index:900;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 4px 16px rgba(29,35,64,.14);font-size:11.5px;color:var(--soft);max-width:250px}
-.legend .row{display:flex;gap:8px;align-items:center;margin:3px 0}
-.sw{width:16px;height:11px;border-radius:3px;flex-shrink:0}
-.legend label{display:flex;gap:6px;align-items:center;margin-top:5px;color:var(--ink);cursor:pointer}
-
-/* SCAN CARD */
-#card{position:fixed;z-index:3000;width:340px;max-width:calc(100vw - 24px);background:var(--card);border-radius:18px;box-shadow:0 18px 50px rgba(29,35,64,.25);display:none;overflow:hidden;pointer-events:none}
-#card.pinned{pointer-events:auto}
-.c-top{padding:13px 15px 11px;color:#fff;position:relative}
-.c-kick{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.9;font-weight:600}
-.c-title{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:25px;line-height:1.05;margin-top:2px}
-.c-sub{font-size:12px;opacity:.95}
-.c-x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:10px;border:0;background:rgba(255,255,255,.25);color:#fff;font-size:16px;cursor:pointer;display:none}
-#card.pinned .c-x{display:block}
-.c-body{padding:10px 15px 14px;max-height:52vh;overflow:auto}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:9px}
-.stat{background:#f6f7fc;border-radius:11px;padding:7px 8px}
-.stat .k{font-size:9.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.stat .v{font-weight:600;font-size:13.5px;margin-top:1px}
-.sec{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:9px 0 5px;font-weight:600}
-table.parts{width:100%;border-collapse:collapse;font-size:11.5px}
-.parts td,.parts th{padding:4px 5px;text-align:left;border-bottom:1px solid #f0f1f6}
-.parts th{font-weight:500;color:var(--mute);font-size:10px}
-.parts td:last-child,.parts th:last-child{text-align:right}
-.more{color:var(--mute);font-size:11px;margin-top:4px}
-.proj{background:#fff7e8;border:1px solid #ffe2a8;border-radius:11px;padding:8px 10px;margin-top:6px}
-.proj b{display:block;font-size:12.5px}
-.proj small{color:var(--soft)}
-.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;margin:4px 4px 0 0;font-weight:600}
-.btns{display:grid;grid-template-columns:1fr;gap:7px;margin-top:11px}
-.btn{display:block;text-align:center;text-decoration:none;font-weight:600;font-size:12.5px;padding:10px;border-radius:12px;cursor:pointer;border:0;font-family:inherit}
-.btn.main{background:linear-gradient(135deg,var(--pink),var(--coral));color:#fff;box-shadow:0 6px 16px rgba(255,79,139,.3)}
-.btn.alt{background:#f2f5ff;color:var(--sky)}
-.gaplab{position:absolute;display:block;font:600 11px Inter,sans-serif;color:#5b6180;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff;transform:translate(-50%,-50%)}
-.gaptip{width:250px;white-space:normal}
-.vacbox{border-radius:11px;padding:8px 10px;margin-bottom:6px;display:flex;flex-direction:column;gap:2px;font-size:12px}.vacbox b{font-size:14px}.vac-V{background:#e3fbf4;color:#0b7d65}.vac-L{background:#fff4dc;color:#a36a00}.vac-B{background:#f1f2f7;color:#5b6180}
-.chip.vac b{color:#0fae8c}
-.pick{background:#f6f7fc;border-radius:11px;padding:8px 10px;margin-top:7px;font-size:11.5px;color:var(--soft);line-height:1.55}
-.pick b{color:var(--ink);font-size:13px}
-.hintline{font-size:10.5px;color:var(--mute);margin-top:8px}
-
-/* about */
-.overlay{position:fixed;inset:0;background:rgba(29,35,64,.45);z-index:5000;display:none;align-items:center;justify-content:center;padding:16px}
-.overlay.open{display:flex}
-.modal{background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:22px;line-height:1.6;color:var(--soft)}
-.modal h3{font-family:'Baloo 2';font-size:24px;color:var(--ink)}
-.modal h4{color:var(--ink);margin:12px 0 3px;font-size:13px}
-.modal ul{padding-left:18px}
-.modal a{color:var(--sky)}
-.modal button{margin-top:14px}
-#loading{position:absolute;inset:0;z-index:4000;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--soft)}
-.spin{width:38px;height:38px;border-radius:50%;border:4px solid #ffe0ec;border-top-color:var(--pink);animation:s 1s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
-.me{width:18px;height:18px;border-radius:50%;background:var(--sky);border:3px solid #fff;box-shadow:0 0 0 6px rgba(61,139,255,.25)}
-
-@media (max-width:760px){
-  header{height:auto;flex-wrap:wrap;padding:8px 10px;gap:8px}
-  .logo-sub{display:none}
-  .search{order:3;flex-basis:100%;max-width:none}
-  .legend .row,.legend h4{display:none}
-  .legend{padding:6px 10px}
-  .fab{bottom:70px}
-  #card{left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto;max-width:none}
-  .c-body{max-height:44vh}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Anoorag Pandey</title>
+  <meta name="description" content="Anoorag Pandey. Deals, diligence and writing from Mumbai. Believer in things that don't exist yet.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Anoorag Pandey">
+  <meta property="og:description" content="Believer in things that don't exist yet.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://anooragpandey.github.io/">
+  <meta property="og:image" content="https://anooragpandey.github.io/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M3 29 Q16 22 29 29' stroke='%238fb0ff' stroke-width='1.2' fill='none'/%3E%3Crect x='12.5' y='4.5' width='7' height='16' fill='%23000' stroke='%23d8e2f5' stroke-width='.9'/%3E%3C/svg%3E">
+  <link rel="preload" href="jost-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header>
-  <div class="logo">
-    <div class="logo-mark">Z</div>
-    <div><div class="logo-name">Zameen<span>Scan</span></div><div class="logo-sub">Kalyan-Dombivli land parcels</div></div>
+<body class="is-landing">
+  <div class="zoom-layer" id="zoom">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="astro" id="astro" aria-hidden="true"><img src="chimp.svg" alt=""></div>
   </div>
-  <div class="search"><input id="q" type="search" placeholder="Search a place, street, shop, village or survey no." autocomplete="off"><div id="results"></div></div>
-  <button class="hbtn" onclick="openAbout()">ⓘ About</button>
-</header>
-<div class="main">
-  <div id="map"></div>
-  <div id="loading"><div class="spin"></div><div>Loading land parcels…</div></div>
-  <div class="chips">
-    <div class="chip"><b id="nPlots">0</b> plots</div>
-    <div class="chip"><b id="nVill">0</b> villages</div>
-    <div class="chip vac"><b id="nVac">0</b> vacant plots</div>
-  </div>
-  <button class="fab" id="locBtn" title="Where am I?" onclick="toggleLocate()">📍</button>
-  <div class="legend">
-        <div class="row"><span class="sw" style="background:#14c9a3"></span>Vacant (no buildings seen)</div><div class="row"><span class="sw" style="background:#ffb020"></span>Partly built</div><div class="row"><span class="sw" style="background:#c3c7d6"></span>Built up</div>
-    <div class="row"><span class="sw" style="background:#eef0f6;border:1px dashed #9097b0"></span>Grey dashed = town area, no plot map online (CTS maps not public)</div><div class="row"><span class="sw" style="background:#9aa1c2;border:1px solid #6b7393"></span>Grey blocks = buildings in town areas (zoom in, OpenStreetMap)</div><div class="row"><span class="sw" style="background:transparent;border:2px solid #5a6cff"></span>KDMC limit (OpenStreetMap)</div>
-    <label><input type="checkbox" id="tPlots" checked> Plots</label>
-    <label><input type="checkbox" id="tVac"> Show vacant plots only</label>
-  </div>
-</div>
-<div id="card"></div>
+  <canvas id="warp" aria-hidden="true"></canvas>
 
-<div class="overlay" id="about"><div class="modal">
-  <h3>About ZameenScan</h3>
-  <p>Hover a plot on a computer, or tap it on a phone, to scan it. Tap 📍 to see the plot you're standing on.</p>
-  <h4>Where the data comes from</h4>
-  <ul>
-    <li><b>Plot shapes, survey no., hissa parts, khata no. and areas:</b> Maharashtra's official land map, <a href="https://mahabhunakasha.mahabhumi.gov.in/27/index.html" target="_blank" rel="noopener">Mahabhunakasha</a>, rural maps of Kalyan taluka. Pulled on <span id="asof"></span>.</li>
-    <li><b>KDMC limit and area names, grey town areas:</b> <a href="https://www.openstreetmap.org/relation/13184538" target="_blank" rel="noopener">OpenStreetMap</a>. Grey = inside KDMC but no plot map online. Town land there is on city survey (CTS) maps, which aren't public online.</li>
-    <li><b>Buildings in town areas:</b> outlines from <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), shown from zoom 15. They are buildings, not legal plots, and carry no owner data.</li>
-    <li><b>Vacant or built:</b> from <a href="https://sites.research.google/open-buildings/" target="_blank" rel="noopener">Google Open Buildings</a> (satellite-detected footprints, 2023). A plot is "vacant" when under 2% of it is covered by detected buildings, "partly built" under 15%. New construction after 2023 may not show.</li>
-    <li><b>Search:</b> places, streets and shops from OpenStreetMap via <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a>.</li>
-    <li><b>Owner names:</b> not stored here. The "official report" button opens that exact plot's report on Mahabhunakasha, which shows owner name and khata no. Full 7/12 and ferfar are on Mahabhumi (bhulekh), which needs a CAPTCHA.</li>
-  </ul>
-  <h4>What's not covered</h4>
-  <ul>
-    <li>Old town areas of Kalyan and Dombivli are surveyed by CTS (city survey) number. Those maps aren't online publicly, so they appear blank.</li>
-    <li>Some villages have no digital plot map yet (e.g. Patharli, Nandivli, Sagaon, Bhopar, Nilje, Katai, Usarghar).</li>
-    <li>Shapes are simplified to about 1 metre.</li>
-  </ul>
-  <h4>Important</h4>
-  <p>The land map says it is for viewing only and can't be used for legal or commercial purposes. For any deal, get certified copies from the Taluka land records office.</p>
-  <button class="btn alt" onclick="closeAbout()">Got it</button>
-</div></div>
+  <!-- LANDING -->
+  <section class="landing" id="landing" aria-label="Intro">
+    <header class="bar bar-top">
+      <h1 class="name">Anoorag Pandey</h1>
+    </header>
+    <button class="sound sound-corner" data-sound type="button">Sound <span>on</span></button>
+    <button class="monolith-hit" id="monolith" type="button" aria-label="Enter the site"></button>
+    <footer class="bar bar-bottom">
+      <p class="tagline">Believer in things that don't exist yet.</p>
+    </footer>
+  </section>
 
-<script>
-const PAL = ['#ff4f8b','#ffb020','#14c9a3','#3d8bff','#8b5cf6','#ff6b4a','#00b8d9','#f15bb5','#7bd04b','#ff8f1f','#5a6cff','#e05297'];
-let PARCELS, VILL = {}, PROJ = [], byReg = {}, layer, reraLayer, pinned = null, meMarker = null, meCircle = null, watchId = null;
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const vColor = v => PAL[(Object.keys(VILL).indexOf(v)) % PAL.length];
-const fmtNum = n => Math.round(n).toLocaleString('en-IN');
-
-const map = L.map('map', {zoomControl:false, preferCanvas:true}).setView([19.225, 73.115], 13);
-const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap · Plots: Mahabhunakasha · Buildings: Google Open Buildings', maxNativeZoom:19, maxZoom:20}).addTo(map);
-const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {attribution:'Imagery © Esri, Maxar · Plots: Mahabhunakasha', maxNativeZoom:19, maxZoom:20});
-const light = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {attribution:'© Esri · Plots: Mahabhunakasha', maxNativeZoom:16, maxZoom:20});
-L.control.layers({'Streets':streets, 'Satellite':sat, 'Soft':light}, null, {position:'topright'}).addTo(map);
-L.control.zoom({position:'bottomright'}).addTo(map);
-
-/* ── scan card ── */
-const card = document.getElementById('card');
-function place(e){
-  if (window.innerWidth <= 760 || !e) return;
-  const pad = 18, w = card.offsetWidth, h = card.offsetHeight;
-  let x = e.clientX + pad, y = e.clientY + pad;
-  if (x + w > innerWidth - 8) x = e.clientX - w - pad;
-  if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8);
-  card.style.left = x + 'px'; card.style.top = y + 'px';
-}
-document.addEventListener('mousemove', e => { if (!pinned && card.style.display === 'block') place(e); });
-
-function bCardHtml(f, pin){
-  const o = f.o, rr = (o.r || []).map(r => byReg[r]).filter(Boolean);
-  let h = `<div class="c-top" style="background:linear-gradient(135deg,#6b7393,#9aa1c2)">
-    <button class="c-x" onclick="unpin()">×</button>
-    <div class="c-kick">Building · town area (CTS)</div>
-    <div class="c-title">${esc(o.t || 'Building')}</div>
-    <div class="c-sub">${esc(o.a || ('near ' + o.n))} · Kalyan-Dombivli</div>
-  </div><div class="c-body">
-    <div class="stats">
-      <div class="stat"><div class="k">Footprint</div><div class="v">${fmtNum(o.m)} m²</div></div>
-      <div class="stat"><div class="k">Floors</div><div class="v">${esc(o.l || '—')}</div></div>
-      <div class="stat"><div class="k">Area</div><div class="v" style="font-size:13px">${esc(o.n)}</div></div>
+  <!-- INSIDE -->
+  <section class="inside" id="inside" aria-label="Anoorag Pandey" hidden>
+    <div class="wrap">
+      <header class="head">
+        <button class="name" data-exit type="button">Anoorag Pandey</button>
+        <div class="meta">
+          <button class="sound" data-sound type="button">Sound <span>on</span></button>
+        </div>
+      </header>
+      <nav class="index" aria-label="Sections"><ol id="index"></ol></nav>
+      <main class="panel" id="panel" aria-live="polite"></main>
     </div>
-    <div class="more">Outline from OpenStreetMap. The govt plot map (CTS no., owner) for town land isn't online, so this card can't show them.</div>`;
-  if (o.b) h += `<div class="more">Type: ${esc(o.b)}</div>`;
-  if (rr.length) {
-    h += `<div class="sec">RERA project pinned here</div>`;
-    rr.slice(0, pin ? 10 : 2).forEach(x => h += `<div class="proj"><b>${esc(x.n || x.pr || x.r)}</b><small>${esc(x.r)} · ${esc(x.pr || '')}</small>
-      ${pin ? `<br><a class="tag" style="background:#f2f5ff;color:#3d8bff;text-decoration:none" target="_blank" rel="noopener" href="https://maharera.maharashtra.gov.in/projects-search-result?project_name=${encodeURIComponent(x.r)}&project_state=27&op=Search">Open on MahaRERA ↗</a>` : ''}</div>`);
-  }
-  if (pin) {
-    h += `<div class="btns">
-      <a class="btn main" target="_blank" rel="noopener" href="https://bhulekh.mahabhumi.gov.in/">Owner: property card on Mahabhumi ↗</a>
-      <div class="pick">Official site. Pick Konkan division › Thane › Kalyan › city survey office, then enter the CTS no. if you know it (from the sale deed or tax bill). It asks for a CAPTCHA, which you type yourself.</div>
-      <a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${f._c.lat.toFixed(6)},${f._c.lng.toFixed(6)}">Open in Google Maps ↗</a>
-    </div>`;
-  } else h += `<div class="hintline">${window.innerWidth <= 760 ? 'Tap again' : 'Click'} for property card link and directions</div>`;
-  return h + `</div>`;
-}
-function cardHtml(f, pin){
-  if (f.o) return bCardHtml(f, pin);
-  const p = f.properties, vi = VILL[p.v] || {}, vc = p.vc || 'B', col = {V:'#0fae8c', L:'#e89a00', B:'#6b7393'}[vc];
-  const parts = p.p || [];
-  const owners = parts.reduce((a, x) => a + (x.o || 0), 0);
-  const khatas = [...new Set(parts.map(x => x.k).filter(Boolean))];
-  const rr = (p.rr || []).map(r => byReg[r]).filter(Boolean);
-  let h = `<div class="c-top" style="background:linear-gradient(135deg,${col},${col}cc)">
-    <button class="c-x" onclick="unpin()">×</button>
-    <div class="c-kick">${VTXT[vc]} · survey number</div>
-    <div class="c-title">S.No. ${esc(p.s)}</div>
-    <div class="c-sub">${esc(vi.en || '')} · ${esc(vi.mr || '')} · Kalyan taluka</div>
-  </div><div class="c-body">
-    <div class="vacbox vac-${vc}"><b>${vc === 'V' ? 'Looks vacant' : vc === 'L' ? 'Partly built' : 'Built up'}</b><span>${p.bu != null ? p.bu + '% covered by buildings' : ''}${p.nb ? ' · ' + p.nb + ' building' + (p.nb > 1 ? 's' : '') : ''}</span></div>
-    ${pin ? '' : `<a class="btn main" style="margin:8px 0 4px" target="_blank" rel="noopener" href="https://mahabhunakasha.mahabhumi.gov.in/plotreport.jsp?state=27&giscode=RVM2112${p.v}&plotno=${encodeURIComponent(p.s)}">Who owns it? Official report ↗</a>`}
-    <div class="stats">
-      <div class="stat"><div class="k">Area</div><div class="v">${fmtNum(p.a)} m²</div></div>
-      <div class="stat"><div class="k">Acres</div><div class="v">${(p.a/4046.86).toFixed(2)}</div></div>
-      <div class="stat"><div class="k">Guntha</div><div class="v">${(p.a/101.17).toFixed(1)}</div></div>
-      <div class="stat"><div class="k">Hissa parts</div><div class="v">${parts.length || '—'}</div></div>
-      <div class="stat"><div class="k">7/12 khatas</div><div class="v">${khatas.length || '—'}</div></div>
-      <div class="stat"><div class="k">Owner entries</div><div class="v">${owners || '—'}</div></div>
-    </div>`;
-  if (parts.length) {
-    h += `<div class="sec">Hissa parts on the 7/12</div><table class="parts"><tr><th>Hissa / S.No.</th><th>Khata</th><th>Area</th></tr>`;
-    parts.slice(0, pin ? 40 : 6).forEach(x => h += `<tr><td>${esc(x.s)}</td><td>${esc(x.k || '—')}</td><td>${x.h != null ? fmtNum(x.h * 10000) + ' m²' : '—'}</td></tr>`);
-    h += `</table>`;
-    if (!pin && parts.length > 6) h += `<div class="more">+ ${parts.length - 6} more · ${window.innerWidth <= 760 ? 'tap again' : 'click'} to see all</div>`;
-  } else h += `<div class="more">No 7/12 hissa details published for this plot.</div>`;
-  if (false) {
-    h += ``;
-    rr.slice(0, pin ? 10 : 2).forEach(x => h += `<div class="proj"><b>${esc(x.n || x.pr || x.r)}</b><small>${esc(x.r)} · ${esc(x.pr || '')}</small><br>
-      <span class="tag" style="background:${x.ext ? '#fff0d6;color:#b26b00' : '#e6f6ff;color:#1f6fd6'}">${x.ext ? 'Deadline extended' : 'Registered'}</span>
-      ${pin ? `<a class="tag" style="background:#f2f5ff;color:#3d8bff;text-decoration:none" target="_blank" rel="noopener" href="https://maharera.maharashtra.gov.in/projects-search-result?project_name=${encodeURIComponent(x.r)}&project_state=27&op=Search">Open on MahaRERA ↗</a>` : ''}</div>`);
-    if (!pin && rr.length > 2) h += `<div class="more">+ ${rr.length - 2} more</div>`;
-  }
-  if (pin) {
-    h += `<div class="btns">
-      <a class="btn main" target="_blank" rel="noopener" href="https://mahabhunakasha.mahabhumi.gov.in/plotreport.jsp?state=27&giscode=RVM2112${p.v}&plotno=${encodeURIComponent(p.s)}">Who owns it? Official report ↗</a>
-      <div class="pick">Opens this exact plot on Mahabhunakasha (govt site): owner name, khata no., area and map. Village <b>${esc(vi.mr || '')}</b> · Survey no. <b>${esc(p.s)}</b></div>
-      <a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${f._c.lat.toFixed(6)},${f._c.lng.toFixed(6)}">Open in Google Maps ↗</a>
-    </div>`;
-  } else h += `<div class="hintline">${window.innerWidth <= 760 ? 'Tap again' : 'Click'} for owner report and directions</div>`;
-  return h + `</div>`;
-}
-function show(f, e, pin){
-  card.innerHTML = cardHtml(f, pin); card.style.display = 'block';
-  card.classList.toggle('pinned', !!pin);
-  place(e);
-}
-function unpin(){ if (pinned && pinned.o) pinned._l.setStyle(bStyle(pinned)); pinned = null; card.classList.remove('pinned'); card.style.display = 'none'; if (layer) layer.resetStyle(); }
+  </section>
+  <footer class="dock" id="dock" hidden>
+    <div class="links" id="links"></div>
+    <div class="clock" id="clock">T+ 00:00:00</div>
+  </footer>
 
-/* ── plots ── */
-const VC = {V:'#14c9a3', L:'#ffb020', B:'#c3c7d6'};
-const VTXT = {V:'Vacant', L:'Partly built', B:'Built up'};
-let vacOnly = false;
-function style(f){
-  const vc = f.properties.vc || 'B';
-  if (vacOnly && vc !== 'V') return {opacity:0, fillOpacity:0, interactive:false};
-  return {color:'#ffffff', weight:1, fillColor:VC[vc], fillOpacity: vc === 'V' ? .62 : vc === 'L' ? .5 : .32, opacity:1};
-}
-let lastTap = null, lastHit = 0, gapLayer = null;
-function build(){
-  if (PARCELS.gap) {
-    const gapTip = '<b>Town area · no plot map online</b><br>Kalyan & Dombivli town land is on city survey (CTS) maps.<br>The government hasn\'t put those online, so plots can\'t be shown here.<br>Check the property card on Mahabhumi instead.';
-    gapLayer = L.geoJSON(PARCELS.gap, {style:{color:'#8b90a8', weight:1, dashArray:'4 4', fillColor:'#c9cde0', fillOpacity:.32}, interactive:true})
-      .bindTooltip(gapTip, {sticky:true, className:'gaptip'}).addTo(map);
-    gapLayer.on('click', () => { lastHit = Date.now(); unpin(); });
-    (PARCELS.gapLabels || []).forEach(([n, lo, la]) => L.marker([la, lo], {interactive:false, icon:L.divIcon({className:'', html:'<span class="gaplab">'+esc(n)+'</span>', iconSize:[0,0]})}).addTo(gapLayer));
-    if (PARCELS.kdmc) L.polyline(PARCELS.kdmc.map(([lo, la]) => [la, lo]), {color:'#5a6cff', weight:2, opacity:.55, interactive:false}).addTo(map);
-  }
-  layer = L.geoJSON(PARCELS, {style, onEachFeature:(f, l) => {
-    f._c = l.getBounds().getCenter(); f._l = l;
-    l.on('mouseover', e => { if (pinned) return; l.setStyle({weight:3, color:'#1d2340', fillOpacity:.6}); l.bringToFront(); if (innerWidth > 760) show(f, e.originalEvent, false); });
-    l.on('mouseout', () => { if (pinned === f) return; layer.resetStyle(l); if (!pinned) card.style.display = 'none'; });
-    l.on('click', e => {
-      lastHit = Date.now();
-      if (innerWidth <= 760 && lastTap !== f) { lastTap = f; pinned = null; layer.resetStyle(); l.setStyle({weight:3, color:'#1d2340', fillOpacity:.6}); show(f, e.originalEvent, false); return; }
-      lastTap = null; layer.resetStyle(); pinned = f; l.setStyle({weight:3.5, color:'#1d2340', fillOpacity:.65}); show(f, e.originalEvent, true);
-    });
-  }}).addTo(map);
-}
-map.on('click', () => { if (Date.now() - lastHit > 300) { unpin(); lastTap = null; } });
-document.getElementById('tPlots').onchange = e => e.target.checked ? layer.addTo(map) : map.removeLayer(layer);
-document.getElementById('tVac').onchange = e => { vacOnly = e.target.checked; unpin(); layer.resetStyle(); };
+  <div class="fade" id="fade"></div>
+  <audio id="audio" src="stargate.mp3" preload="auto"></audio>
 
-/* ── town buildings (OpenStreetMap) in areas with no plot map ── */
-let bLayer = null;
-const bStyle = f => ({color:'#6b7393', weight:.7, fillColor:'#9aa1c2', fillOpacity:.45, opacity:.9});
-function buildBld(B){
-  bLayer = L.layerGroup();
-  B.b.forEach(o => {
-    let x = 0, y = 0; const pts = [];
-    for (let i = 0; i < o.g.length; i += 2) { x += o.g[i]; y += o.g[i+1]; pts.push([y / 1e5, x / 1e5]); }
-    const f = {o}; const l = L.polygon(pts, bStyle(f)); f._l = l; f._c = l.getBounds().getCenter();
-    l.on('mouseover', e => { if (pinned) return; l.setStyle({weight:2.5, color:'#1d2340', fillOpacity:.7}); if (innerWidth > 760) show(f, e.originalEvent, false); });
-    l.on('mouseout', () => { if (pinned === f) return; l.setStyle(bStyle(f)); if (!pinned) card.style.display = 'none'; });
-    l.on('click', e => {
-      lastHit = Date.now(); L.DomEvent.stopPropagation(e);
-      if (innerWidth <= 760 && lastTap !== f) { lastTap = f; show(f, e.originalEvent, false); l.setStyle({weight:2.5, color:'#1d2340', fillOpacity:.7}); return; }
-      if (pinned && pinned !== f) unpin(); lastTap = null; pinned = f; l.setStyle({weight:3, color:'#1d2340', fillOpacity:.75}); show(f, e.originalEvent, true);
-    });
-    bLayer.addLayer(l);
-  });
-  const sync = () => { const on = map.getZoom() >= 15 && document.getElementById('tPlots').checked; if (on && !map.hasLayer(bLayer)) bLayer.addTo(map); if (!on && map.hasLayer(bLayer)) map.removeLayer(bLayer); };
-  map.on('zoomend', sync); document.getElementById('tPlots').addEventListener('change', sync); sync();
-  const el = document.getElementById('nBld'); if (el) el.textContent = fmtNum(B.b.length);
-}
+  <noscript><p class="noscript">Anoorag Pandey — believer in things that don't exist yet. <a href="https://x.com/anooragpandey">X</a> · <a href="https://substack.com/@anooragpandey">Substack</a> · <a href="mailto:anoorag.pandey@gmail.com">Email</a></p></noscript>
 
-/* ── point in polygon ── */
-function inRing(pt, ring){ let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c; } return c; }
-function findPlot(lat, lng){
-  for (const f of PARCELS.features) for (const poly of f.geometry.coordinates) if (inRing([lng, lat], poly[0]) && !poly.slice(1).some(h => inRing([lng, lat], h))) return f;
-  return null;
-}
-
-/* ── where am I ── */
-function toggleLocate(){
-  const b = document.getElementById('locBtn');
-  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; b.classList.remove('on'); if (meMarker) { map.removeLayer(meMarker); map.removeLayer(meCircle); meMarker = null; } return; }
-  if (!navigator.geolocation) { alertCard('Location is not available in this browser.'); return; }
-  b.classList.add('on'); let first = true;
-  watchId = navigator.geolocation.watchPosition(pos => {
-    const {latitude:la, longitude:lo, accuracy:acc} = pos.coords;
-    if (!meMarker) { meMarker = L.marker([la, lo], {icon:L.divIcon({className:'', html:'<div class="me"></div>', iconSize:[18,18], iconAnchor:[9,9]})}).addTo(map); meCircle = L.circle([la, lo], {radius:acc, color:'#3d8bff', weight:1, fillOpacity:.08}).addTo(map); }
-    else { meMarker.setLatLng([la, lo]); meCircle.setLatLng([la, lo]).setRadius(acc); }
-    const f = findPlot(la, lo);
-    if (first) { map.setView([la, lo], 17); first = false; }
-    if (f) { layer.resetStyle(); pinned = f; f._l.setStyle({weight:3.5, color:'#1d2340', fillOpacity:.65}); show(f, null, true); if (innerWidth > 760) { card.style.left = '20px'; card.style.top = '80px'; } }
-    else alertCard(`You're here, but this spot has no plot map online. It's probably a town CTS area or an unmapped village. GPS accuracy is about ±${Math.round(acc)} m.`);
-  }, err => { b.classList.remove('on'); watchId = null; alertCard('Couldn\'t get your location: ' + esc(err.message) + '. Allow location access for this site and try again.'); }, {enableHighAccuracy:true, maximumAge:5000, timeout:15000});
-}
-function alertCard(msg){
-  card.innerHTML = `<div class="c-top" style="background:linear-gradient(135deg,#3d8bff,#8b5cf6)"><button class="c-x" onclick="unpin()">×</button><div class="c-kick">ZameenScan</div><div class="c-title" style="font-size:20px">Hmm…</div></div><div class="c-body">${msg}</div>`;
-  card.style.display = 'block'; card.classList.add('pinned'); pinned = {};
-  if (innerWidth > 760) { card.style.left = '20px'; card.style.top = '80px'; }
-}
-
-/* ── search: plots locally + places/streets/shops via Photon (OpenStreetMap) ── */
-const q = document.getElementById('q'), res = document.getElementById('results');
-let sTimer = null, sSeq = 0, pinMk = null;
-function pinPlot(f){ map.fitBounds(f._l.getBounds(), {maxZoom:18, padding:[40,40]}); layer.resetStyle(); pinned = f; f._l.setStyle({weight:3.5, color:'#1d2340', fillOpacity:.65}); show(f, null, true); if (innerWidth > 760) { card.style.left = '20px'; card.style.top = '80px'; } }
-function goPlace(o){
-  map.setView([o.lat, o.lng], o.z || 17);
-  if (pinMk) map.removeLayer(pinMk);
-  pinMk = L.marker([o.lat, o.lng]).addTo(map).bindTooltip(esc(o.t), {direction:'top', permanent:false});
-  const f = findPlot(o.lat, o.lng); if (f) pinPlot(f);
-}
-function render(out){
-  res.innerHTML = out.length ? out.map((o, i) => `<div class="res" data-i="${i}"><b>${o.kind ? `<span class="rk">${esc(o.kind)}</span>` : ''}${esc(o.t)}</b><small>${esc(o.sub || '')}</small></div>`).join('') : '<div class="res"><small>No match yet…</small></div>';
-  res.style.display = 'block';
-  res.querySelectorAll('.res[data-i]').forEach(d => d.onclick = () => { const o = out[+d.dataset.i]; res.style.display = 'none'; o.f ? pinPlot(o.f) : o.gp ? goGoogle(o) : goPlace(o); });
-}
-function localHits(s){
-  const out = [], m = s.match(/(\d+)/), num = m ? m[1] : null;
-  const words = s.replace(/\d+/g, '').replace(/s\.?\s*no\.?|survey|gat/g, '').trim();
-  if (!num && words.length < 3) return out;
-  for (const f of PARCELS.features) {
-    const vi = VILL[f.properties.v] || {}, vtxt = (vi.en + ' ' + vi.mr).toLowerCase();
-    if ((num ? f.properties.s === num : true) && (!words || vtxt.includes(words)) && (num || words)) out.push({kind:'Plot', t:`S.No. ${f.properties.s} · ${vi.en}`, sub:`${VTXT[f.properties.vc || 'B']} · ${fmtNum(f.properties.a)} m²`, f});
-    if (out.length >= (num ? 8 : 3)) break;
-  }
-  return out;
-}
-q.addEventListener('input', () => {
-  const s = q.value.trim().toLowerCase(); if (!s) { res.style.display = 'none'; return; }
-  const local = localHits(s); render(local);
-  clearTimeout(sTimer); const my = ++sSeq;
-  if (s.length < 3) return;
-  sTimer = setTimeout(() => {
-    fetch('https://photon.komoot.io/api/?limit=8&bbox=72.75,18.88,73.40,19.45&lat=19.2&lon=73.05&q=' + encodeURIComponent(q.value.trim()))
-      .then(r => r.json()).then(j => {
-        if (my !== sSeq) return;
-        const places = (j.features || []).map(f => { const p = f.properties, [lng, lat] = f.geometry.coordinates;
-          const kind = p.osm_key === 'highway' ? 'Street' : p.osm_key === 'shop' ? 'Shop' : p.osm_key === 'amenity' ? 'Place' : p.osm_key === 'building' ? 'Building' : p.osm_key === 'place' ? 'Area' : 'Place';
-          return {kind, t:p.name || p.street || '', sub:[p.street && p.name ? p.street : '', p.district || p.locality, p.city].filter(Boolean).join(', '), lat, lng, z: kind === 'Area' ? 15 : 18}; }).filter(o => o.t);
-        render(local.concat(places));
-        if (OLAKEY) olaSearch(q.value.trim()).then(os => { if (my === sSeq && os.length) render(local.concat(os, places.slice(0, 3))); }).catch(() => {});
-        if (GKEY) gSearch(q.value.trim()).then(gs => { if (my === sSeq && gs.length) render(local.concat(gs, places)); }).catch(() => {});
-      }).catch(() => {});
-  }, 300);
-});
-/* Google Places (optional): paste a browser key restricted to anooragpandey.github.io */
-const GKEY = '';
-let gReady = null, gTok = null;
-if (GKEY) {
-  gReady = new Promise(ok => { window.__gInit = ok; const sc = document.createElement('script'); sc.src = `https://maps.googleapis.com/maps/api/js?key=${GKEY}&loading=async&callback=__gInit`; sc.async = true; document.head.appendChild(sc); })
-    .then(() => google.maps.importLibrary('places'));
-}
-async function gSearch(text){
-  if (!gReady) return [];
-  const {AutocompleteSuggestion, AutocompleteSessionToken} = await gReady;
-  gTok = gTok || new AutocompleteSessionToken();
-  const {suggestions} = await AutocompleteSuggestion.fetchAutocompleteSuggestions({input:text, sessionToken:gTok, region:'in',
-    locationRestriction:{west:72.75, south:18.88, east:73.40, north:19.45}});
-  return suggestions.filter(x => x.placePrediction).slice(0, 6).map(x => { const pp = x.placePrediction;
-    return {kind:'Google', t:pp.mainText ? pp.mainText.text : pp.text.text, sub:pp.secondaryText ? pp.secondaryText.text : '', gp:pp}; });
-}
-const OLAKEY = '2BwsloUPhzVSYxFvNFAT5B0Nw8JuguEt9sVjYzAZ';
-async function olaSearch(text){
-  if (!OLAKEY) return [];
-  const j = await fetch(`https://api.olamaps.io/places/v1/autocomplete?input=${encodeURIComponent(text)}&location=19.15,73.0&radius=60000&api_key=${OLAKEY}`).then(r => r.json());
-  return (j.predictions || []).slice(0, 7).map(p => ({kind:(p.types && p.types[0] || 'place').replace(/_/g, ' '), t:(p.structured_formatting && p.structured_formatting.main_text) || p.description,
-    sub:(p.structured_formatting && p.structured_formatting.secondary_text) || '', lat:p.geometry && p.geometry.location.lat, lng:p.geometry && p.geometry.location.lng, z:18})).filter(o => o.lat);
-}
-async function goGoogle(o){
-  const place = o.gp.toPlace(); await place.fetchFields({fields:['location','displayName']}); gTok = null;
-  goPlace({t:o.t, lat:place.location.lat(), lng:place.location.lng(), z:18});
-}
-q.addEventListener('keydown', e => { if (e.key === 'Enter') { const d = res.querySelector('.res[data-i]'); if (d) d.click(); } });
-document.addEventListener('click', e => { if (!e.target.closest('.search')) res.style.display = 'none'; });
-function openAbout(){ document.getElementById('about').classList.add('open'); }
-function closeAbout(){ document.getElementById('about').classList.remove('open'); }
-document.getElementById('about').onclick = e => { if (e.target.id === 'about') closeAbout(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { unpin(); closeAbout(); } });
-
-/* ── load (works with files next to index.html or inside data/) ── */
-const getJSON = n => fetch(n).then(r => r.ok ? r : fetch('data/' + n)).then(r => { if (!r.ok) throw new Error(n + ' not found'); return r.json(); });
-getJSON('parcels.json').then(pc => {
-  PARCELS = pc; VILL = pc.villages;
-  build();
-  document.getElementById('nPlots').textContent = fmtNum(pc.features.length);
-  document.getElementById('nVill').textContent = Object.keys(VILL).length;
-  document.getElementById('nVac').textContent = fmtNum(pc.features.filter(f => f.properties.vc === 'V').length);
-  document.getElementById('asof').textContent = pc.asof || '';
-  document.getElementById('loading').remove();
-  getJSON('buildings.json').then(buildBld).catch(() => {});
-}).catch(err => { document.getElementById('loading').innerHTML = '<div>Couldn\'t load parcels.json. Upload it next to index.html.</div><small>' + esc(err.message) + '</small>'; });
-</script>
+  <script src="content.js"></script>
+  <script src="scene.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
